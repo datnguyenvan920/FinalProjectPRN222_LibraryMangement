@@ -96,9 +96,44 @@ namespace LibraryServerSide.Services
             );
         }
 
-        public Task UpdateUserAsync(UserDTO updatedUser)
+        public async Task UpdateUserAsync(UserDTO updatedUser)
         {
-            
+            _context.Users.Update(new User
+            {
+                UserId = updatedUser.UserId,
+                Username = updatedUser.Username,
+                Email = updatedUser.Email,
+                FullName = updatedUser.FullName,
+                Phone = updatedUser.Phone,
+                Address = updatedUser.Address,
+                Role = updatedUser.Role,
+                PasswordHash = updatedUser.PasswordHash,
+                CreatedDate = updatedUser.CreatedDate,
+                IsActive = updatedUser.IsActive
+            });
+
+            await _context.SaveChangesAsync();
+        }
+
+        public UserDTO Login(string username, string passwordHash)
+        {
+            var user = _context.Users
+                .Where(u => u.Username == username && u.PasswordHash == passwordHash)
+                .Select(user => new UserDTO
+                {
+                    UserId = user.UserId,
+                    Username = user.Username,
+                    Email = user.Email,
+                    FullName = user.FullName,
+                    Phone = user.Phone,
+                    Address = user.Address,
+                    Role = user.Role,
+                    PasswordHash = user.PasswordHash,
+                    CreatedDate = user.CreatedDate,
+                    IsActive = user.IsActive
+                })
+                .FirstOrDefault();
+            return user;
         }
     }
 }
