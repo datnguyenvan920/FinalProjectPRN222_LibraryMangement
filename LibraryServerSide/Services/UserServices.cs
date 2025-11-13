@@ -135,5 +135,28 @@ namespace LibraryServerSide.Services
                 .FirstOrDefault();
             return user;
         }
+
+        public UserDTO Register(UserDTO newUser)
+        {
+            User user = new User
+            {
+                Username = newUser.Username,
+                Email = newUser.Email,
+                FullName = newUser.FullName,
+                Phone = null,
+                Address = null,
+                Role = "Member",
+                PasswordHash = newUser.PasswordHash,
+                CreatedDate = DateTime.UtcNow,
+                IsActive = true
+            };
+            _context.Users.Add(user);
+            _context.SaveChanges();
+            newUser.UserId = user.UserId;
+            newUser.Role = user.Role;
+            newUser.IsActive = user.IsActive;
+            newUser.CreatedDate = user.CreatedDate;
+            return newUser;
+        }
     }
 }

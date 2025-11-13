@@ -23,19 +23,27 @@ namespace LibraryDesktopApp
     /// </summary>
     public partial class Login : Window
     {
-        // Fix CS0052: Make field private to match ClientInit's accessibility
-        private ClientInit clientInit = new();
+        // Get the shared ClientInit instance from application properties
+        private ClientInit clientInit => (ClientInit)Application.Current.Properties["ClientInit"]!;
 
         public Login()
         {
             InitializeComponent();
-            clientInit.InitializeConnection();
         }
 
         private void btn_Login_Click(object sender, RoutedEventArgs e)
         {
+            if (!clientInit.IsConnected)
+            {
+                MessageBox.Show("Not connected to server. Please restart the application.", "Connection Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
             string username = UsernameTextBox.Text;
             string password = PasswordBox.Password;
+
+
+            this.IsEnabled = false;
 
             UserDTO user = new UserDTO
             {
@@ -47,6 +55,7 @@ namespace LibraryDesktopApp
                 Action = RequestAction.DTA_Login.ToString(),
                 Payload = JsonSerializer.Serialize(user)
             };
+
             clientInit.SendRequestAsync(requestMessage).ContinueWith(responseTask =>
             {
                 string? response = responseTask.Result;
@@ -54,12 +63,12 @@ namespace LibraryDesktopApp
                 {
                     try
                     {
-                        var loggeduser = JsonSerializer.Deserialize<List<UserDTO>>(response);
-                        if (loggeduser != null && loggeduser.Count > 0)
+                        UserDTO? loggeduser = JsonSerializer.Deserialize<UserDTO>(response);
+                        if (loggeduser != null )
                         {
                             Application.Current.Dispatcher.Invoke(() =>
                             {
-                                Application.Current.Properties["LoggedUser"] = loggeduser[0];
+                                Application.Current.Properties["LoggedUser"] = loggeduser;
                                 Application.Current.Properties["LoginTime"] = DateTime.Now;
                                 LibraryMainMenu mainMenu = new LibraryMainMenu();
                                 mainMenu.Show();
@@ -70,7 +79,8 @@ namespace LibraryDesktopApp
                         {
                             Application.Current.Dispatcher.Invoke(() =>
                             {
-                                MessageBox.Show("Login failed. Invalid credentials.", "Login Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                                this.IsEnabled = true;
+                                MessageBox.Show("Login failed. Username Or Password Incorrect.", "Login Error", MessageBoxButton.OK, MessageBoxImage.Error);
                             });
                         }
                     }
@@ -78,7 +88,8 @@ namespace LibraryDesktopApp
                     {
                         Application.Current.Dispatcher.Invoke(() =>
                         {
-                            MessageBox.Show($"Username Or Password Incorrect: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                            this.IsEnabled = true;
+                            MessageBox.Show($"Login failed: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                         });
                     }
                 }
@@ -86,10 +97,12 @@ namespace LibraryDesktopApp
                 {
                     Application.Current.Dispatcher.Invoke(() =>
                     {
+                        this.IsEnabled = true;
                         MessageBox.Show("Login failed. Please check your credentials and try again.", "Login Error", MessageBoxButton.OK, MessageBoxImage.Error);
                     });
                 }
             });
+
         }
 
         private void btn_Register_Click(object sender, RoutedEventArgs e)

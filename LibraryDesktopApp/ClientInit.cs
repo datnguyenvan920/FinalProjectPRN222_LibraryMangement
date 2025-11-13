@@ -18,6 +18,8 @@ namespace LibraryDesktopApp
         private TcpClient? client;
         private NetworkStream? stream;
 
+        public bool IsConnected => client?.Connected ?? false;
+
         public string InitializeConnection()
         {
             try

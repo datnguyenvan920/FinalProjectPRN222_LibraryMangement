@@ -111,25 +111,54 @@ namespace LibraryServerSide
         static string HandleRequestDTA(RequestDTO request, LibraryDbContext db)
         {
             var stopwatch = Stopwatch.StartNew();
+            UserServices userServices = new UserServices(db);
             if (request != null && request.Action.Split("_")[0].ToString() == "DTA")
             {
-                UserServices userServices = new UserServices(db);
-                UserDTO? filter = null;
-                if (!string.IsNullOrEmpty(request.Payload))
+
+                string requestAction = request.Action.Split("_")[1].ToString();
+                switch (requestAction)
                 {
-                    filter = System.Text.Json.JsonSerializer.Deserialize<UserDTO>(request.Payload);
+                    case "Login":
+                        UserDTO? lgnfilter = null;
+                        if (!string.IsNullOrEmpty(request.Payload))
+                        {
+                            lgnfilter = System.Text.Json.JsonSerializer.Deserialize<UserDTO>(request.Payload);
+                        }
+                        if (lgnfilter != null)
+                        {
+                            var user = userServices.Login(lgnfilter.Username, lgnfilter.PasswordHash);
+                            stopwatch.Stop(); // Stop timing
+                            Console.WriteLine($"Login execution time: {stopwatch.ElapsedMilliseconds} ms");
+                            return System.Text.Json.JsonSerializer.Serialize(user);
+                        }
+                        else
+                        {
+                            return "INVALID_PAYLOAD";
+                        }
+                        break;
+                    case "Register":
+                        UserDTO? regfilter = null;
+                        if (!string.IsNullOrEmpty(request.Payload))
+                        {
+                            regfilter = System.Text.Json.JsonSerializer.Deserialize<UserDTO>(request.Payload);
+                        }
+                        if (regfilter != null)
+                        {
+                            var user = userServices.Register(regfilter);
+                            stopwatch.Stop(); // Stop timing
+                            Console.WriteLine($"Register execution time: {stopwatch.ElapsedMilliseconds} ms");
+                            return System.Text.Json.JsonSerializer.Serialize(user);
+                        }
+                        else
+                        {
+                            return "INVALID_PAYLOAD";
+                        }
+                        break;
+                    default:
+                        return "UNKNOWN_COMMAND";
+                        break;
                 }
-                if (filter != null)
-                {
-                    var user = userServices.Login(filter.Username, filter.PasswordHash);
-                    stopwatch.Stop(); // Stop timing
-                    Console.WriteLine($"GetProducts execution time: {stopwatch.ElapsedMilliseconds} ms");
-                    return System.Text.Json.JsonSerializer.Serialize(user);
-                }
-                else
-                {
-                    return "INVALID_PAYLOAD";
-                }
+                
                 
             }
             //else if (request != null && request.Action.Split("_")[0].ToString() == "WBA")

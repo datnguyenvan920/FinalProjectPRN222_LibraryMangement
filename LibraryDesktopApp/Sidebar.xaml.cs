@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SharedDTO.Server_ClientDTO;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -19,9 +20,21 @@ namespace LibraryDesktopApp.Controls
     /// </summary>
     public partial class Sidebar : UserControl
     {
+        private UserDTO? currentUser;
+
         public Sidebar()
         {
             InitializeComponent();
+            currentUser = Application.Current.Properties["LoggedUser"] as UserDTO ?? null;
+            
+            if (currentUser != null)
+            {
+                txtcurrent_user.Text = currentUser.FullName;
+            }
+            else
+            {
+                txtcurrent_user.Text = "Unknown User";
+            }
         }
     }
 }

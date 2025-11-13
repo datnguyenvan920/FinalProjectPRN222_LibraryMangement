@@ -10,6 +10,7 @@
             <Button Content="Categories" Margin="4" Padding="8"/>
             <Button Content="Publishers" Margin="4" Padding="8"/>
             <Button Content="Users" Margin="4" Padding="8"/>
+            <TextBlock Text="lmao" x:Name="txtcurrent_user" HorizontalAlignment="Center" Margin="0,20,0,0" VerticalAlignment="Bottom"/>
         </StackPanel>
     </Grid>
 </UserControl>
